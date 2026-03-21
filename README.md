@@ -14,8 +14,8 @@ Behavix helps startups understand how their users interact with their products. 
 | [behavix-frontend](https://github.com/Ailesh69/behavix-frontend) | Next.js + Tailwind dashboard + landing page |
 
 ## 🚀 Live Demo
-- **Frontend:** coming soon
-- **Backend API:** coming soon
+- **Frontend:** https://behavix.vercel.app
+- **Backend API:** https://behavix-backend.onrender.com/docs
 
 ## ✨ Features
 - Real-time event tracking (page visits, clicks, signups, feature usage)
