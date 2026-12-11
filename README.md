@@ -58,25 +58,42 @@ Four event types, enforced server-side: `page_visit`, `button_click`,
 ## Repo layout
 
 ```
-behavix/
-├── behavix-backend/
+behavix-backend/
+├── alembic/versions/              migrations
+├── app/
+│   ├── routes/                    auth, company, events, analytics, insights, demo
+│   ├── auth.py                    JWT + API-key dependencies
+│   ├── crud.py                    database operations
+│   ├── db.py                      SQLAlchemy engine/session
+│   ├── limiter.py                 slowapi rate limits
+│   ├── main.py                    FastAPI app + body-size middleware
+│   ├── models.py                  Company, Event, Sessions
+│   └── schemas.py                 pydantic request/response
+├── scripts/simulate_traffic.py    hourly demo traffic (GitHub Actions)
+├── tests/test_security.py
+├── Dockerfile · docker-compose.yml
+└── requirements.txt
+
+behavix-frontend/
+├── public/                         static assets
+├── src/
 │   ├── app/
-│   │   ├── routes/      auth, company, events, analytics, insights, demo
-│   │   ├── models.py    Company, Event, Sessions
-│   │   ├── schemas.py   Pydantic request/response models
-│   │   ├── crud.py      database operations
-│   │   └── auth.py      JWT + API key dependencies
-│   └── alembic/         migrations
-│
-└── behavix-frontend/
-    ├── src/app/
-    │   ├── page.tsx                  landing
-    │   ├── login/, register/         auth
-    │   ├── dashboard/                overview, insights, settings
-    │   └── demo/                     demo shop (catalogue, products, pricing, signup)
-    ├── src/components/               Logo, Motion, Auth
-    ├── PRODUCT.md                    product truth
-    └── DESIGN.md                     visual system
+│   │   ├── dashboard/
+│   │   │   ├── insights/           written analysis
+│   │   │   ├── settings/           workspace + API key
+│   │   │   └── page.tsx            overview, trends, top-N, suspicious IPs
+│   │   ├── demo/
+│   │   │   ├── pricing/, products/, signup/
+│   │   │   ├── catalog.ts          24 products, 4 categories, real photos
+│   │   │   ├── page.tsx            category shop
+│   │   │   └── track.ts            thin fetch wrapper for /events
+│   │   ├── login/, register/       auth
+│   │   ├── layout.tsx
+│   │   └── page.tsx                landing + tabbed code snippet
+│   └── components/                 Auth, Logo, Motion
+├── DESIGN.md                       visual system
+├── PRODUCT.md                      product truth
+└── next.config.ts
 ```
 
 ## Quick start
