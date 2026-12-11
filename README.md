@@ -1,82 +1,92 @@
-# Behavix 🔥
+# Behavix
 
-> AI-Powered User Behavior Analytics Platform
+A minimal product-analytics service. Behavix is one HTTP endpoint for events,
+one dashboard that reads the last 30 days, and an LLM that writes a short
+analysis of your own data on request. No SDK, no cookie banner, no funnels.
 
-Behavix helps startups understand how their users interact with their products. Track every click, visit, and signup — then let AI tell you exactly what to do next.
+## Links
 
-**Inspired by Mixpanel & Amplitude. Built for startups who want powerful analytics without the price tag.**
+- **Landing** — https://behavix.vercel.app
+- **Live demo shop** — https://behavix.vercel.app/demo (fake store wired to the real API; every click fires an event)
+- **Backend API** — https://behavix-backend.onrender.com/docs
+- **Frontend repo** — https://github.com/Ailesh69/behavix-frontend
+- **Backend repo** — https://github.com/Ailesh69/behavix-backend
 
-## 🔗 Repositories
+## How it works
 
-| Repo | Description |
-|------|-------------|
-| [behavix-backend](https://github.com/Ailesh69/behavix-backend) | FastAPI + PostgreSQL + Groq AI backend |
-| [behavix-frontend](https://github.com/Ailesh69/behavix-frontend) | Next.js + Tailwind dashboard + landing page |
+```
+Your app ──POST /events (X-API-Key)──► Behavix backend ──► PostgreSQL
+                                             │
+                                             ├─► aggregates (overview, trends, top pages/buttons/features, suspicious IPs)
+                                             │
+                                             └─► Groq openai/gpt-oss-120b ──► short written analysis on request
+                                                                                     │
+                                             Dashboard (JWT) ◄────────────────────────┘
+```
 
-## 🚀 Live Demo
-- **Frontend:** https://behavix.vercel.app
-- **Backend API:** https://behavix-backend.onrender.com/docs
+Four event types, enforced server-side: `page_visit`, `button_click`,
+`feature_usage`, `signup`. Each event takes an optional `page_url`,
+`button_id`, `feature_name`, `user_id`, `ip_address` and `metadata`.
 
-## ✨ Features
-- Real-time event tracking (page visits, clicks, signups, feature usage)
-- AI-generated insights via Groq LLaMA 3.3 70B
-- Suspicious IP / fraud detection
-- Beautiful analytics dashboard with charts
-- Multi-tenant architecture — each company gets isolated data
-- Simple integration — one API call from any framework
+## Repositories
 
-## 🛠️ Tech Stack
-| Layer | Technology |
-|-------|-----------|
-| Backend | FastAPI, PostgreSQL, SQLAlchemy, Alembic |
-| AI | Groq LLaMA 3.3 70B |
-| Frontend | Next.js, TypeScript, Tailwind CSS |
+| Repo | What's inside |
+|------|---------------|
+| [behavix-backend](https://github.com/Ailesh69/behavix-backend) | FastAPI, SQLAlchemy, Alembic, PostgreSQL. Routes: `auth`, `company`, `events`, `analytics`, `insights`, `demo`. |
+| [behavix-frontend](https://github.com/Ailesh69/behavix-frontend) | Next.js 16 app router, TypeScript, Tailwind. Landing, auth, dashboard, insights, settings, demo shop. |
+
+## Recent changes
+
+- **Frontend redesign.** Dark editorial direction (Inter + JetBrains Mono, hairline surfaces, mono numerals). Fake metrics, invented domains, non-existent pricing tiers and plan selectors removed. `PRODUCT.md` and `DESIGN.md` record the system.
+- **Multi-language code examples on the landing.** One tabbed snippet: JavaScript, Python, Java, C — each calls the real backend URL with the real API-key format.
+- **`/demo` shop.** A made-up catalogue (4 categories, 24 products, real photos) wired to the production Behavix API. Every page view, click and signup on the shop is a real event in a public demo workspace, visible on `/demo/dashboard`.
+- **Written analysis.** Switched from `llama-3.3-70b-versatile` (retired on Groq) to `openai/gpt-oss-120b`.
+- **Hardening.** Rate limits, request-body size limits, JWT via PyJWT, and alembic migrations run before the server starts.
+
+## Tech
+
+| Layer | Stack |
+|-------|-------|
+| Backend | FastAPI, SQLAlchemy, Alembic, PostgreSQL |
+| Auth | JWT for the dashboard, 64-char API key for the `/events` endpoint |
+| LLM | Groq `openai/gpt-oss-120b`, called only on demand from `/insights` |
+| Frontend | Next.js 16 (App Router, Turbopack), TypeScript, Tailwind |
 | Charts | Recharts |
-| Animations | Framer Motion |
-| Auth | JWT + API Keys |
-| DevOps | Docker, Render, Vercel |
+| Motion | Framer Motion |
+| Hosting | Backend on Render, frontend on Vercel |
 
-## 📁 Architecture
+## Repo layout
+
 ```
 behavix/
-├── behavix-backend/     # FastAPI REST API
+├── behavix-backend/
 │   ├── app/
-│   │   ├── routes/      # auth, events, analytics, insights
-│   │   ├── models.py    # Company, Event, Session
-│   │   ├── schemas.py   # Pydantic validation
-│   │   ├── crud.py      # Database operations
-│   │   └── auth.py      # JWT + API key auth
-│   └── alembic/         # Database migrations
+│   │   ├── routes/      auth, company, events, analytics, insights, demo
+│   │   ├── models.py    Company, Event, Sessions
+│   │   ├── schemas.py   Pydantic request/response models
+│   │   ├── crud.py      database operations
+│   │   └── auth.py      JWT + API key dependencies
+│   └── alembic/         migrations
 │
-└── behavix-frontend/    # Next.js app
-    └── src/app/
-        ├── page.tsx         # Landing page
-        ├── login/           # Company login
-        ├── register/        # Company registration
-        └── dashboard/       # Analytics dashboard
-            ├── page.tsx     # Overview
-            ├── insights/    # AI insights
-            └── settings/    # API key management
+└── behavix-frontend/
+    ├── src/app/
+    │   ├── page.tsx                  landing
+    │   ├── login/, register/         auth
+    │   ├── dashboard/                overview, insights, settings
+    │   └── demo/                     demo shop (catalogue, products, pricing, signup)
+    ├── src/components/               Logo, Motion, Auth
+    ├── PRODUCT.md                    product truth
+    └── DESIGN.md                     visual system
 ```
 
-## 🏃 Quick Start
+## Quick start
 
-1. Clone both repos
-2. Set up backend — see [behavix-backend README](https://github.com/Ailesh69/behavix-backend)
-3. Set up frontend — see [behavix-frontend README](https://github.com/Ailesh69/behavix-frontend)
-4. Register your company and get your API key
-5. Start sending events!
+1. Clone both repos.
+2. Backend — see [behavix-backend/README](https://github.com/Ailesh69/behavix-backend) for environment variables and `alembic upgrade head`.
+3. Frontend — `npm install && npm run dev`. Set `NEXT_PUBLIC_API_URL` if you're pointing at a local backend.
+4. Register a workspace at `/register`. Copy the API key from `/dashboard/settings`.
+5. POST an event to `/events` with that key.
 
-## 📊 How It Works
-```
-Your App → POST /events (X-API-Key) → Behavix Backend → PostgreSQL
-                                                            ↓
-                                              Analytics Aggregation
-                                                            ↓
-                                              Groq LLaMA AI Insights
-                                                            ↓
-                                              Behavix Dashboard ← Company
-```
+## License
 
-## 📝 License
-MIT — Built by Ailesh Sharma
+MIT. Built by Ailesh Sharma.
